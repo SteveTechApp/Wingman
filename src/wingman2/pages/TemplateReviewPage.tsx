@@ -16,7 +16,7 @@ import { OpenTemplateLink } from "../components/OpenTemplateLink";
 import { TemplateRoomBrief, TemplateDesignReview } from "../components/TemplateRoomBrief";
 import { NativeTemplateSchematic } from "../components/NativeTemplateSchematic";
 import { InDeskConnectivityWizard } from "../components/InDeskConnectivityWizard";
-import { EquipmentLibraryPanel } from "../components/EquipmentLibraryPanel";
+import { TemplateEquipmentLibrary } from "./template/TemplateEquipmentLibrary";
 import { canonicalManufacturerName, isWyreStormManufacturer } from "../lib/equipmentLibrary";
 import { applyProductPageDetailsToBomRow, type ProductPageDetails } from "../lib/productPageIntake";
 import { useCustomRoomTemplates } from "../lib/customRoomTemplates";
@@ -287,10 +287,7 @@ export function TemplateReviewPage() {
           {designStep === "review" ? <TemplateDesignReview template={template} onChange={updateBrief} /> : null}
           {designStep === "schedule" ? <ProjectScopeSchedule template={template} rows={displayRows} sectionId={scopeSection} onSection={setScopeSection}
             onQuantity={updateRowQty} onToggle={toggleRow} onEdit={setDetailRow} onAdd={addScopeItem} footer={stepActions}
-            library={<EquipmentLibraryPanel locations={[{ id: "room", name: template.name }]} onSelect={(item, _location, quantity) => {
-              const own = isWyreStormManufacturer(item.manufacturer);
-              mutateRows(rows => [...rows, { id: crypto.randomUUID(), sku: own ? item.model : `BY-OTHERS:${item.model}`, description: `${item.manufacturer} ${item.model}`, role: item.role, qty: quantity, type: "Validate", status: "validate", manufacturer: item.manufacturer, model: item.model, owner: own ? "wyrestorm" : "integrator", productRelationship: own ? undefined : item.relationship, evidence: item.sourceUrl || "Specifications to confirm", notes: [item.description, item.connections, item.specifications, item.accessories, item.notes].filter(Boolean).join("; ") }]);
-            }} />} /> : null}
+            library={<TemplateEquipmentLibrary name={template.name} selectedRows={selectedRows} mutateRows={mutateRows} />} /> : null}
           {designStep !== "schedule" && stepActions}
         </> : null}
 
@@ -317,7 +314,8 @@ export function TemplateReviewPage() {
         <span className="wm-status is-assumed">{detailRow.type}</span><h2 id="equipment-drawer-title">{detailRow.sku}</h2><p>{detailRow.description}</p>
         <dl><div><dt>System role</dt><dd>{detailRow.role}</dd></div><div><dt>Evidence</dt><dd>{detailRow.evidence}</dd></div><div><dt>Notes</dt><dd>{detailRow.notes}</dd></div></dl>
         <label>Quantity<input type="number" step="any" min="0" max="99" value={selectedRows.find((row) => row.id === detailRow.id)?.qty ?? 0} onChange={(event) => updateRowQty(detailRow.id, Number(event.target.value))} /></label>
-        {!(["engineering", "maintenance"].includes(projectScopeSection(detailRow))) && (detailRow.sku.startsWith("BY-OTHERS") || detailRow.sku.startsWith("CUSTOM")) && (
+        {detailRow.substitution && <p>Manual alternative selected by {detailRow.substitution.author}. Change or restore this model in the equipment library.</p>}
+        {!detailRow.substitution && !(["engineering", "maintenance"].includes(projectScopeSection(detailRow))) && (detailRow.sku.startsWith("BY-OTHERS") || detailRow.sku.startsWith("CUSTOM")) && (
           <div className="wm-drawer-fields">
             <h4>Populate from the manufacturer's product page</h4>
             <label className="wm-drawer-model-field">Product page URL<input type="url" value={productPage.productPageUrl} placeholder="Paste a public https product page URL" onChange={(event) => productPage.setProductPageUrl(event.target.value)} /></label>

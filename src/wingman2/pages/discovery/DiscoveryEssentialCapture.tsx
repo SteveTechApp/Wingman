@@ -1,7 +1,7 @@
 import { DiscoveryUsbOptions } from "./DiscoveryUsbOptions";
 import { derivedDiscoveryDisplayFeeds, discoveryDisplayFeedLabel, minimumDiscoveryDisplayFeeds } from "../../lib/discoveryDisplayCount";
 import { DISPLAY_ROLES_QUESTION, discoveryDisplayRoleLines } from "../../lib/discoveryDisplayRoles";
-import { DiscoveryDisplayRoleQuantities } from "./DiscoveryDisplayRoleQuantities";
+import { DiscoveryRoleQuantities } from "./DiscoveryCameraQuantities";
 import { DISCOVERY_SOURCE_INPUT_MAX, readDiscoverySourceInputs, roomAvOutputTypes, sourceInputLocationAndConnection } from "../../lib/discoverySourceInputs";
 import { discoverySourceQuantity, listedDiscoverySourceCount, listedDiscoverySourceTypes, sourceQuantityKey } from "../../lib/discoverySourceCount";
 import { getDiscoveryEnvironment } from "./discoveryMarketContext";
@@ -398,8 +398,8 @@ export function DiscoveryEssentialCapture(props: Props) {
               selected={selected} onSelect={choose} labelledBy="discovery-simple-question-title"
               formatOption={option => plainDiscoveryOption(question, option, props.roomGuide)}
               wrapOption={wrapSourceOption} />}
-          {question.id === DISPLAY_ROLES_QUESTION && <DiscoveryDisplayRoleQuantities answers={props.answers}
-            onChange={update => changeAnswer(question.id, update)} />}
+          <DiscoveryRoleQuantities questionId={question.id} answers={props.answers} showExact
+            onChange={update => changeAnswer(question.id, update)} />
           {question.id === "displays" && !showScreenLayout && questionsById.has("primary-display") &&
             <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => {
               setEditScreenLayout(true);

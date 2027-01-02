@@ -53,7 +53,7 @@ export function templateBomRows(template: RoomTemplate, rows: TemplateBomRow[]):
  */
 export function templateRouteReviewTopology(template: RoomTemplate, rows: TemplateBomRow[]): ProjectTopology | undefined {
   const customRoom = template as CustomRoomTemplate | undefined;
-  return roomRouteReviewFor(customRoom?.sourceTemplateId || template.id, customRoom?.discoveryAnswers)
+  return rows.some(row => row.substitution && row.qty > 0 && row.status !== "excluded") || roomRouteReviewFor(customRoom?.sourceTemplateId || template.id, customRoom?.discoveryAnswers)
     ? templateRoomBuilderHandoff(template, rows).topology
     : customRoom?.topology;
 }

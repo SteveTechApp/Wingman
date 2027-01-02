@@ -1,3 +1,4 @@
+import { manualSource } from "../../lib/roomEquipmentSchedule";
 import { useEffect, useState } from "react";
 import { AlertTriangle, Check, Link2, Route } from "lucide-react";
 
@@ -44,7 +45,8 @@ export function RecommendationSlotCard({
   onSwapToSuccessor: (successorSku: string, decision?: RecommendationDecision) => void;
 }) {
   const lead = candidates[0];
-  const retired = chosen ? retiredSelectedProduct(chosen.sku) : null;
+  const manual = chosen?.source === manualSource;
+  const retired = chosen && !manual ? retiredSelectedProduct(chosen.sku) : null;
   const successor = retired?.successor;
   const successorKey = successor ? normaliseSkuKey(successor.sku) : "";
   const successorDecision = successorKey
@@ -57,9 +59,9 @@ export function RecommendationSlotCard({
       ? { sku: lead.sku, title: decisionTitle(lead) }
       : null;
   const shownKey = displayed ? normaliseSkuKey(displayed.sku) : "";
-  const displayedEvidence = displayed ? productEvidenceStatus(displayed.sku) : null;
+  const displayedEvidence = displayed && !manual ? productEvidenceStatus(displayed.sku) : null;
   const showLeadExplanation = Boolean(
-    leadExplanation && lead && (!chosen || normaliseSkuKey(chosen.sku) === normaliseSkuKey(lead.sku)),
+    !manual && leadExplanation && lead && (!chosen || normaliseSkuKey(chosen.sku) === normaliseSkuKey(lead.sku)),
   );
   const canShowAlternatives =
     Boolean(retired) || shouldShowRecommendationAlternatives(showAlternatives);
@@ -110,7 +112,7 @@ export function RecommendationSlotCard({
           <div className="wm-rec-lead-product">
             <div className="wm-rec-product-check"><Check size={18} aria-hidden="true" /></div>
             <div>
-              <span>{chosen ? "Selected for this role" : "Best fit for this role"}</span>
+              <span>{manual ? "Manual substitution · verify compatibility in room equipment" : chosen ? "Selected for this role" : "Best fit for this role"}</span>
               <strong>{displayed.sku}</strong>
               <p>{displayed.title}</p>
               {displayedEvidence ? (
@@ -184,7 +186,7 @@ export function RecommendationSlotCard({
 
         <div className="wm-rec-slot-evidence"><Route size={15} aria-hidden="true" /><span>Included because {slot.derivedFrom.join(" · ")}</span></div>
 
-        {canShowAlternatives && (hasSuccessorOption || alternatives.length > 0 || retired) ? (
+        {!manual && canShowAlternatives && (hasSuccessorOption || alternatives.length > 0 || retired) ? (
           <details
             className="wm-rec-alternatives"
             open={panelOpen}

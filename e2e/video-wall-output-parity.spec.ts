@@ -70,6 +70,9 @@ for (const { view, mode } of [
       } else {
         await expect(page.getByText(/No design fits your current requirements|No single WyreStorm design meets every answer/i).first())
           .toBeVisible();
+        const study = page.getByRole("complementary", { name: "Provisional 1GbE multiview study" });
+        await expect(study).toContainText("6 × NHD-120-TX encoders and 8 × NHD-150-RX receivers");
+        await expect(study).toContainText("engineering review only");
       }
 
       if (simplified) {

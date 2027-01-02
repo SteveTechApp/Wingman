@@ -4,13 +4,11 @@ import { DiscoveryUsbOptions } from "./DiscoveryUsbOptions";
 import { RoomCablePlanning } from "./RoomCablePlanning";
 import { RoomConnectionsEditor } from "./RoomConnectionsEditor";
 import { useEffect, useRef, useState } from "react";
-import { EquipmentLibraryPanel } from "../../components/EquipmentLibraryPanel";
+import { RoomEquipmentLibrary } from "../../components/RoomEquipmentLibrary";
 import { appendTranscriptNote, VoiceRequestCapture } from "../../components/VoiceRequestCapture";
-import { addEquipmentToRoom } from "../../lib/equipmentLibrary";
 import type { ProjectTopology } from "../../lib/projectTopology";
 import { projectTopologyEndToEndPathLines, projectTopologyEvidenceLines, projectTopologyMissingInformation, projectTopologySignalRequirementLines, projectTopologyTechnicalChecks } from "../../lib/projectTopologyReview";
-import { DISPLAY_ROLES_QUESTION } from "../../lib/discoveryDisplayRoles";
-import { DiscoveryDisplayRoleQuantities } from "./DiscoveryDisplayRoleQuantities";
+import { DiscoveryRoleQuantities } from "./DiscoveryCameraQuantities";
 import { operationalQuestion, roomEquipmentSchedule, supportingRoomScope, updateOperationalAnswer } from "./operationalDiscovery";
 import type { ReviewDiscoveryAnswer } from "./DiscoveryAnswerReview";
 import { DiscoveryRoomLocations } from "./DiscoveryRoomLocations";
@@ -166,15 +164,15 @@ export function DiscoveryRoomWizard(props: Props) {
             isOptionDisabled={option => question.id === "site-survey"
               && option.value === "site-details-recorded"
               && !hasDiscoverySiteDetails(answers, roomProfile)} />}
-        {question.id === DISPLAY_ROLES_QUESTION && <DiscoveryDisplayRoleQuantities answers={answers}
+        <DiscoveryRoleQuantities questionId={question.id} answers={answers} showExact
           onChange={update => {
           const afterApply = () => props.onConfirm(question.id, false);
-          if (props.onReviewAnswer) props.onReviewAnswer(DISPLAY_ROLES_QUESTION, update, afterApply);
+          if (props.onReviewAnswer) props.onReviewAnswer(question.id, update, afterApply);
           else {
             props.onAnswersChange(update);
             afterApply();
           }
-        }} />}
+        }} />
         <label>Tell Wingman how people will use this<textarea value={notes[question.id] || ""} onChange={event => { props.onNotesChange(previous => ({ ...previous, [question.id]: event.target.value })); props.onConfirm(question.id, false); }} placeholder={question.capturePlaceholder} /></label>
         <VoiceRequestCapture compact onTranscript={text => {
           props.onNotesChange(previous => ({ ...previous, [question.id]: appendTranscriptNote(previous[question.id] || "", text) }));
@@ -191,7 +189,7 @@ export function DiscoveryRoomWizard(props: Props) {
         <DiscoveryRoomLocations topology={topology} onChange={props.onTopologyChange} />
         <RoomEndpointEditor topology={topology} onChange={props.onTopologyChange} />
         <RoomConnectionsEditor topology={topology} onChange={props.onTopologyChange} />
-        <details><summary>Add a researched product from your equipment library</summary><EquipmentLibraryPanel locations={topology.locations} onSelect={(item, location, quantity) => props.onTopologyChange(addEquipmentToRoom(topology, item, location, quantity))} /></details>
+        <RoomEquipmentLibrary topology={topology} onChange={props.onTopologyChange} />
         <div className="wm-room-wizard-actions"><button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => setStage("questions")}>Back to requirements</button><button type="button" className="wm-ui-button wm-ui-button-primary" data-testid="discovery-review-brief" onClick={() => setStage("review")}>Review room brief</button></div>
       </> : <>
         {scaleIndex >= 0 && <DiscoveryInferredCoverageNotice answers={answers} onChangeRoomSize={changeRoomSize} />}

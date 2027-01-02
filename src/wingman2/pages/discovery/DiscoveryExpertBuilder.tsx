@@ -6,8 +6,7 @@ import { discoverySourceQuantity, listedDiscoverySourceCount, listedDiscoverySou
 import { DISCOVERY_SOURCE_INPUT_MAX, readDiscoverySourceInputs, roomAvOutputTypes } from "../../lib/discoverySourceInputs";
 import type { DiscoveryDecisionIssue } from "../../lib/discoveryDecisionIntegrity";
 import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type Ref, type SetStateAction } from "react";
-import { EquipmentLibraryPanel } from "../../components/EquipmentLibraryPanel";
-import { addEquipmentToRoom } from "../../lib/equipmentLibrary";
+import { RoomEquipmentLibrary } from "../../components/RoomEquipmentLibrary";
 import type { ProjectTopology } from "../../lib/projectTopology";
 import { RoomCableBoard } from "./RoomCableBoard";
 import { RoomCablePlanning } from "./RoomCablePlanning";
@@ -20,7 +19,7 @@ import { reconcileDiscoverySiteSurveyStatus, setDiscoverySiteSurveyStatus, updat
 import type { DiscoveryAnswers, DiscoveryNotes, DiscoveryQuestion } from "./discoveryTypes";
 import { getOptionLabel, isUnknownDiscoveryValue, wmDiscoveryAnswerToText, wmDiscoveryNormaliseAnswerList } from "./discoveryAnswerUtils";
 import { DISPLAY_ROLES_QUESTION } from "../../lib/discoveryDisplayRoles";
-import { DiscoveryDisplayRoleQuantities } from "./DiscoveryDisplayRoleQuantities";
+import { DiscoveryRoleQuantities } from "./DiscoveryCameraQuantities";
 import { applyExactQuantity, updateOperationalAnswer } from "./operationalDiscovery";
 import type { ReviewDiscoveryAnswer } from "./DiscoveryAnswerReview";
 import { answerReviewFallbackProps } from "./useAnswerReviewFocus";
@@ -286,15 +285,15 @@ export function DiscoveryExpertBuilder(props: Props) {
       {sourceQuestion && showSourceRows && !sourceRows.length && <button type="button" className="wm-ui-button wm-ui-button-secondary"
         onClick={() => setSourceRowsOpen(false)}>Go back to simple choices</button>}
       {sourceCount !== undefined && <p className="wm-ui-copy">{sourceCount} inputs counted from the source inventory.</p>}
-      {question.id === DISPLAY_ROLES_QUESTION && <DiscoveryDisplayRoleQuantities answers={answers}
+      <DiscoveryRoleQuantities questionId={question.id} answers={answers}
         onChange={update => {
           const afterApply = () => props.onConfirm(question.id, false);
-          if (props.onReviewAnswer) props.onReviewAnswer(DISPLAY_ROLES_QUESTION, update, afterApply);
+          if (props.onReviewAnswer) props.onReviewAnswer(question.id, update, afterApply);
           else {
             props.onAnswersChange(update);
             afterApply();
           }
-        }} />}
+        }} />
       {quantity && sourceCount === undefined && <DiscoveryExactQuantity
         key={String(answers[quantity.field] ?? "")}
         value={String(answers[quantity.field] ?? "")}
@@ -468,7 +467,7 @@ export function DiscoveryExpertBuilder(props: Props) {
         {activeSection === "audio" && props.audioSummary}
         {activeSection === "site" ? renderSiteConditions() : active.rows.map(question => renderQuestion(question))}
         {activeSection === "equipment" && <>
-          <details className="wm-expert-equipment-library"><summary>Add from saved equipment</summary><EquipmentLibraryPanel locations={topology.locations} onSelect={(item, location, quantity) => props.onTopologyChange(addEquipmentToRoom(topology, item, location, quantity))} /></details>
+          <RoomEquipmentLibrary topology={topology} onChange={props.onTopologyChange} />
           <DiscoveryRoomLocations topology={topology} onChange={props.onTopologyChange} />
           <h4>Current equipment</h4>
           {topology.devices.length ? <ul>{topology.devices.map(device => <li key={device.id}><strong>{device.quantity} × {device.manufacturer || "Manufacturer to select"} {device.sku || device.name}</strong> — {device.category}; {topology.locations.find(location => location.id === device.locationId)?.name || "location to confirm"}; {device.productRelationship === "competitor" ? "competitor alternative" : device.thirdParty ? "complementary third-party" : "WyreStorm"} · {device.status}</li>)}</ul> : <p>No equipment has been added yet. The room brief can still be saved.</p>}

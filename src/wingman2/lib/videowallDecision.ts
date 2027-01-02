@@ -1,5 +1,6 @@
 import { assessVideowallOptions, defaultWallRequirements, wallDisplayFeeds, wallProjectorCount, wallResolutionSummary, wallUsesNetworkHdDisplayGroups, type WallOption, type WallRequirements } from "./videowallOptions";
-import { wallWindowsPerDisplay } from "./wallFeedCapabilities";
+import { FLOATING_WINDOW_LIMIT, wallNhd150PresetLimit, wallWindowsPerDisplay } from "./wallFeedCapabilities";
+import { wallWindowKeys } from "./wallWindowPlan";
 
 /**
  * The builder already knows which designs are impossible. This module owns the
@@ -137,6 +138,30 @@ const APPLICATION_LABEL: Record<WallRequirements["application"], string> = {
 
 function panelsFor(r: WallRequirements) {
   return r.columns * r.rows;
+}
+
+/** An engineering investigation only. It cannot enter the eligible designs,
+ * BOM or handoff until simultaneous independent recalls have been qualified. */
+export function independentMultiviewStudy(r: WallRequirements) {
+  const windows = wallWindowsPerDisplay(r);
+  const limit = r.customMode === "floating" ? FLOATING_WINDOW_LIMIT : wallNhd150PresetLimit(r);
+  if (r.network !== "1g" || r.application !== "lcd-direct" || r.layout !== "independent"
+    || (r.pictureGoal && r.pictureGoal !== "independent") || (r.feedPath && r.feedPath !== "multiview-per-panel")
+    || r.orientation !== "landscape" || r.networkHdDisplayGroups || r.displayCustom || r.sourceCustom
+    || r.sourceResolution === "4k60" || windows < 2 || windows > limit || r.sources < windows
+    || ![r.sources, r.columns, r.rows, windows].every(value => Number.isInteger(value) && value > 0)
+    || panelsFor(r) > 256) return null;
+  // A source can appear on separate screens. Repetition on the same
+  // receiver requires explicit evidence of decoder stream reuse.
+  const assigned = new Set<string>();
+  for (const key of wallWindowKeys(r)) {
+    const source = r.windowSources?.[key];
+    if (!source) continue;
+    const input = key.split(".")[0] + ":" + source;
+    if (assigned.has(input) || source > r.sources || source < 1) return null;
+    assigned.add(input);
+  }
+  return { transmitters: r.sources, receivers: panelsFor(r), windows };
 }
 
 function feedNames(r: WallRequirements) {

@@ -1,7 +1,7 @@
 import { discoverySourceQuantity, listedDiscoverySourceCount } from "./discoverySourceCount";
 import { discoveryUsbDataService, readDiscoverySourceInputs, roomAvOutputTypes, sourceInputPositions, sourceInputConnectors, sourceInputUsesHdmiUsbHost } from "./discoverySourceInputs";
 import { deskBoxSummary } from "./discoveryDeskBox";
-import { selectedCameraBridge } from "./discoveryCameraBridges";
+import { cameraPlan, CAMERA_LABELS } from "./discoveryCameraBridges";
 import { isNetworkDistributionExcluded } from "./discoveryNetworkScope";
 import type { ProjectConnection, ProjectConnectionService, ProjectDevice, ProjectDevicePort, ProjectLocation, ProjectLocationType, ProjectTransport } from "./projectTopology";
 
@@ -159,15 +159,9 @@ export function buildDiscoverySourcePlan(context: DiscoverySourcePlanContext) {
   const cameraCountValue = list(answers["uc-camera-count"])[0] ?? "";
   const cameraSelections = list(answers["uc-camera"]);
   const explicitNoCamera = cameraSelections.includes("no-camera-source");
-  const exactCameraCount = Number(answers["camera-count-exact"]);
-  const hasExactCameraCount = Number.isInteger(exactCameraCount) && exactCameraCount > 0 && exactCameraCount <= 256;
-  const cameraQuantity = hasExactCameraCount ? exactCameraCount : cameraCountValue === "two-cameras"
-    ? 2
-    : cameraCountValue === "three-four-cameras"
-      ? 4
-      : cameraCountValue === "five-plus-cameras"
-        ? 5
-        : 1;
+  const { quantity: cameraQuantity, quantityOpen, groups, bridge: cameraBridge } =
+    cameraPlan(answers, cameraSelections, isNetworkDistributionExcluded(answers["network-path"]));
+  const cameraInputs = new Map<string, (typeof groups)[number]["input"]>();
   const legacyCameraSourceSelected = sourceTypes.some(value =>
     value === "cameras-ndi-network-streams" || value === "all-source-types");
   // A presentation-only stream establishes the video source. Retained notes
@@ -177,19 +171,7 @@ export function buildDiscoverySourcePlan(context: DiscoverySourcePlanContext) {
     (cameraRequiredByUnifiedComms || cameraSelections.length > 0 || /ndi|ptz|camera/.test(blob))
   );
   const multiCameraRequired = generateRoomCamera && cameraQuantity > 1;
-  const multiCameraPath = list(answers["uc-multi-camera-path"])[0] ?? "";
-  const cameraBridge = selectedCameraBridge({
-    path: multiCameraPath, cameraTypes: cameraSelections, quantity: cameraQuantity,
-    quantityOpen: !multiCameraRequired || (cameraCountValue === "five-plus-cameras" && !hasExactCameraCount),
-    networkExcluded: isNetworkDistributionExcluded(answers["network-path"]),
-  });
   const ndiMultiCamera = cameraBridge.kind === "networkHd";
-  const standardMultiCamera = cameraBridge.kind === "wired";
-  const ndiUcCamera = cameraBridge.kind === "ndiUc" && cameraBridge.input === "ndi";
-  const ndiCameraSelected = cameraSelections.includes("ndi-network-camera");
-  const ndiCamera = ndiMultiCamera || ndiUcCamera || (ndiCameraSelected && cameraBridge.input === "ndi");
-  const wiredPtz = standardMultiCamera && !cameraSelections.includes("fixed-usb-camera");
-  const cameraSku = ndiCamera ? "CAM-210-NDI-PTZ" : wiredPtz ? "CAM-420-PTZ" : undefined;
 
   const physicalInputs = readDiscoverySourceInputs(answers["physical-source-inputs"]).filter(row => row.name.trim() || row.type);
   const sourceUsbService: ProjectConnectionService = discoveryUsbDataService([...list(answers.usb), ...list(answers["usb-path"])]);
@@ -355,32 +337,26 @@ export function buildDiscoverySourcePlan(context: DiscoverySourcePlanContext) {
   }
 
   if (generateRoomCamera) {
-    sourceDevices.push(addDevice({
-      id: "device-camera",
-      name:
-        ndiMultiCamera || ndiUcCamera
-          ? "CAM-210-NDI-PTZ camera"
-          : wiredPtz
-            ? "CAM-420-PTZ camera"
-            : ndiCamera
-              ? "CAM-210-NDI-PTZ NDI camera"
-            : ndiCameraSelected && cameraBridge.kind === "ndiUc"
-              ? "Mixed cameras — confirm per-unit interfaces"
-            : legacyCameraSourceSelected || (!cameraSelections.length && /ndi/.test(blob))
-              ? "NDI / network camera"
-              : "Room camera",
-      category: "camera",
-      locationId: ceiling?.id ?? front.id,
-      quantity: cameraQuantity,
-      manufacturer: cameraSku ? "WyreStorm" : undefined,
-      sku: cameraSku,
-      thirdParty: !cameraSku,
-      status: cameraCountValue === "unknown-camera-count" ? "unknown" : "assumed",
-      notes:
-        cameraRequiredByUnifiedComms
-          ? "Confirm camera count, framing, USB/HDMI/NDI output and whether a camera bridge is required."
-          : undefined,
-    }));
+    for (const group of groups.length ? groups : [undefined]) {
+      const cameraSku = quantityOpen ? undefined : group?.sku;
+      const camera = addDevice({
+        id: group && groups.length > 1 ? `device-camera-${group.type}` : "device-camera",
+        name: cameraSku ? `${cameraSku} camera` : group && !quantityOpen ? `${CAMERA_LABELS[group.type]} camera`
+          : cameraSelections.length > 1 ? "Mixed cameras — confirm per-unit interfaces"
+          : legacyCameraSourceSelected || (!cameraSelections.length && /ndi/.test(blob))
+            ? "NDI / network camera" : "Room camera",
+        category: "camera",
+        locationId: ceiling?.id ?? front.id,
+        quantity: group?.quantity ?? cameraQuantity,
+        manufacturer: cameraSku ? "WyreStorm" : undefined,
+        sku: cameraSku,
+        thirdParty: !cameraSku,
+        status: quantityOpen || !group ? "unknown" : "assumed",
+        notes: "Confirm count, viewing distance, framing, zoom, resolution, control and host compatibility before specifying the camera.",
+      });
+      if (group) cameraInputs.set(camera.id, group.input);
+      sourceDevices.push(camera);
+    }
   }
 
   if (!sourceDevices.length) {
@@ -408,7 +384,7 @@ export function buildDiscoverySourcePlan(context: DiscoverySourcePlanContext) {
     cameraQuantity,
     multiCameraRequired,
     ndiMultiCamera,
-    cameraBridge,
+    cameraBridge, cameraInputs,
     explicitNoCamera,
   };
 }

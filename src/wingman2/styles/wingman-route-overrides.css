@@ -87,7 +87,7 @@ main aside,
 }
 
 /* Main workspace must sit to the right of the sidebar */
-#root > .wingman-shell > .wingman-app-main, .wingman-shell > .wingman-app-main, .wingman-authority-shell > .wingman-app-main, .wingman-app-main, main.wingman-app-main {
+#root > .wingman-shell > .wingman-app-main, .wingman-shell > .wingman-app-main, .wingman-authority-shell > .wingman-app-main, .wingman-app-main, :is(main, div).wingman-app-main {
   flex: 1 1 auto;
   min-width: 0;
   width: auto;
@@ -102,7 +102,7 @@ main aside,
 /* Route/page host */
 .wingman-page-host,
 .wingman-app-main > .wingman-page-host,
-main.wingman-app-main > .wingman-page-host {
+:is(main, div).wingman-app-main > .wingman-page-host {
   width: 100%;
   max-width: none;
   min-width: 0;
@@ -197,7 +197,7 @@ main aside:not(.wingman-sidebar):not(.wm-sidebar),
   .wingman-shell > .wingman-app-main,
   .wingman-authority-shell > .wingman-app-main,
   .wingman-app-main,
-  main.wingman-app-main {
+  :is(main, div).wingman-app-main {
     height: auto;
     min-height: 0;
     overflow: visible;
@@ -4538,7 +4538,7 @@ html[data-wingman-route] .wm-vs-node-status span {
 }
 
 .wingman-app-main > .wingman-page-host,
-main.wingman-app-main > .wingman-page-host,
+:is(main, div).wingman-app-main > .wingman-page-host,
 .wingman-page-host {
   width: 100%;
   max-width: none;
@@ -4868,7 +4868,7 @@ body[data-gptw] {
 }
 
 .wingman-workspace .wingman-app-main,
-main.wingman-app-main {
+:is(main, div).wingman-app-main {
   flex: 1 1 auto;
   height: auto;
   min-height: 0;
@@ -4879,7 +4879,7 @@ main.wingman-app-main {
 }
 
 .wingman-app-main > .wingman-page-host,
-main.wingman-app-main > .wingman-page-host {
+:is(main, div).wingman-app-main > .wingman-page-host {
   min-height: 100%;
   padding: var(--wm-density-page-pad);
   overflow: visible;
@@ -5021,12 +5021,12 @@ main.wingman-app-main > .wingman-page-host {
   }
 
   .wingman-workspace .wingman-app-main,
-  main.wingman-app-main {
+  :is(main, div).wingman-app-main {
     overflow: visible;
   }
 
   .wingman-app-main > .wingman-page-host,
-  main.wingman-app-main > .wingman-page-host {
+  :is(main, div).wingman-app-main > .wingman-page-host {
     padding: 10px;
   }}
 
@@ -5039,7 +5039,7 @@ html[data-wingman-route] .wingman-workspace,
   padding-right: 0;
 }
 
-.wingman-workspace .wingman-app-main, main.wingman-app-main, #root > .wingman-shell > .wingman-sidebar, .wingman-shell > .wingman-sidebar, .wingman-authority-shell > .wingman-sidebar, .wingman-sidebar {
+.wingman-workspace .wingman-app-main, :is(main, div).wingman-app-main, #root > .wingman-shell > .wingman-sidebar, .wingman-shell > .wingman-sidebar, .wingman-authority-shell > .wingman-sidebar, .wingman-sidebar {
   scrollbar-gutter: auto;
 }
 
@@ -6008,7 +6008,7 @@ html {
 }
 
 .wingman-app-main,
-main.wingman-app-main {
+:is(main, div).wingman-app-main {
   min-width: 0;
   width: 100%;
   transform: none;
@@ -7974,7 +7974,7 @@ button.wingman-guru-fab {
   }
 
   .wingman-workspace .wingman-app-main,
-  main.wingman-app-main {
+  :is(main, div).wingman-app-main {
     /* The workspace is a grid of `auto minmax(0,1fr)`, and its header is not
        the topbar the var names: on a phone the header wraps to ~126px, so
        `100vh - 46px` made this column taller than its own row and the
@@ -7988,7 +7988,7 @@ button.wingman-guru-fab {
   }
 
   .wingman-app-main > .wingman-page-host,
-  main.wingman-app-main > .wingman-page-host,
+  :is(main, div).wingman-app-main > .wingman-page-host,
   .wingman-page-host {
     width: 100%;
     max-width: 100%;

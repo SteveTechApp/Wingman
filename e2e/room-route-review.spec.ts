@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import JSZip from "jszip";
 import { expect, test, type Page } from "@playwright/test";
 import type { StoredProject } from "../src/wingman2/data/projectStore";
-import { createBlankProjectTopology, type ProjectDevice, type ProjectConnection } from "../src/wingman2/lib/projectTopology";
+import { createBlankProjectTopology, type ProjectDevice, type ProjectConnection } from "../src/wingman2/lib/projectTopologyTypes";
 
 const port = (id: string, direction: "input" | "output") =>
   ({ id, name: id, direction, connector: "HDMI", services: ["video" as const], status: "confirmed" as const });

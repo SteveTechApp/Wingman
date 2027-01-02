@@ -1,9 +1,10 @@
 import { recommendPresentationSystem } from "./productFinder/productFinderPresentation";
 import { buildFinderLeadGuidance } from "./productFinder/productFinderLeadGuidance";
 import { extenderQualificationQuestions, isExtenderQualification } from "../lib/avExtenderModes";
+import { useFinderHistory } from "./productFinder/finderHistory";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CircleHelp } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { routeCatalogByKey } from "../app/routeCatalog";
 import { ProductWorkspaceHeader, ProductWorkspaceNav } from "../components/ProductWorkspaceChrome";
 import { loadWingmanProductSelectorDecisions, type ProductSelectorDecision } from "../lib/productSelectorEngine";
@@ -12,12 +13,11 @@ import {
   finderConnectionLabels,
   productFinderGroup,
   rankProductFinderPool,
-  type FinderConnection,
   type FinderNeed,
 } from "./productFinder/productFinderRanking";
-import { finderFeatureQuestions, meetsFinderFeatureAnswers, readFinderFeatureFacts, type FinderFeatureAnswers } from "./productFinder/productFinderFeatures";
-import { readMatrixCount } from "./productFinder/productFinderMatrix";
-import { selectedSplitterRequirements, type SplitterAnswers } from "./productFinder/productFinderSplitter";
+import { finderFeatureQuestions, meetsFinderFeatureAnswers, readFinderFeatureFacts } from "./productFinder/productFinderFeatures";
+import { readMatrixCount, summarizeWorkflow } from "./productFinder/productFinderMatrix";
+import { selectedSplitterRequirements } from "./productFinder/productFinderSplitter";
 import {
   getFinderWorkflowQuestions, isFinderConnectionPriority, isFinderRefinement,
   isFinderStrictWorkflowOption, isSplitterWorkflow,
@@ -31,25 +31,17 @@ import {
   functions,
   plainProductQuestions,
   workflowOptionIcon,
-  type FinderStage,
 } from "./productFinder/ProductFinderChrome";
 import { ProductFinderMatchList } from "./productFinder/ProductFinderMatchList";
 import { ProductFinderRefinements } from "./productFinder/ProductFinderRefinements";
 import { ProductFinderNarrowStep, ProductFinderQualificationStep } from "./productFinder/ProductFinderSteps";
 
+// Keep only the selections for recent history entries. Recompute eligibility
+// and product details on return so a saved match cannot bypass current gates.
 export function ProductFinderPage() {
-  const handoff = useLocation().state;
-  const fromIngest = handoff?.presentationFromIngest === true;
-  const [need, setNeed] = useState<FinderNeed | null>(fromIngest ? "present" : null);
-  const [connections, setConnections] = useState<FinderConnection[]>([]);
-  const [workflowAnswers, setWorkflowAnswers] = useState<Record<string, string>>({});
-  const [workflowIndex, setWorkflowIndex] = useState(0);
-  const [narrowHistory, setNarrowHistory] = useState<string[]>([]);
-  const [stage, setStage] = useState<FinderStage>(fromIngest ? "workflow" : "function");
+  const { handoff, fromIngest, need, setNeed, connections, setConnections, workflowAnswers, setWorkflowAnswers, workflowIndex, setWorkflowIndex, narrowHistory, setNarrowHistory, stage, setStage, splitterAnswers, setSplitterAnswers, featureAnswers, setFeatureAnswers } = useFinderHistory();
   const [decisions, setDecisions] = useState<ProductSelectorDecision[]>([]);
   const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
-  const [splitterAnswers, setSplitterAnswers] = useState<SplitterAnswers>({});
-  const [featureAnswers, setFeatureAnswers] = useState<FinderFeatureAnswers>({});
   const [technicalProfiles, setTechnicalProfiles] = useState<Map<string, unknown>>(() => new Map());
   const stepHeading = useRef<HTMLHeadingElement>(null);
   const previousStep = useRef<string>(stage);
@@ -165,7 +157,7 @@ export function ProductFinderPage() {
   const narrowLoading = loadState === "loading" || loadingGroupDetails;
   useEffect(() => {
     if (stage === "narrow" && !narrowLoading && !narrowQuestion) setStage("results");
-  }, [stage, narrowLoading, narrowQuestion]);
+  }, [stage, narrowLoading, narrowQuestion, setStage]);
 
   const ranked = matchingCandidates.slice(0, 5);
   const lead = ranked[0];
@@ -193,19 +185,19 @@ export function ProductFinderPage() {
     const value = readMatrixCount(workflowAnswers[id]);
     return Boolean(workflowAnswers[id]) && (value === undefined || (max !== undefined && value > max));
   });
-  const workflowSummary = workflowQuestions.flatMap((question) => {
-    const answer = workflowAnswers[question.id];
-    return [
-      ...question.options.filter((option) => option.id === answer).map((option) => option.label),
-      ...(question.counts ?? []).flatMap(({ id, label }) => {
-        const count = readMatrixCount(workflowAnswers[id]);
-        return count ? [`${label} ${count}`] : [];
-      }),
-    ];
-  });
+  const workflowSummary = summarizeWorkflow(workflowQuestions, workflowAnswers);
   const splitterRequirements = splitterWorkflow ? selectedSplitterRequirements(splitterAnswers).map((option) => option.label) : [];
   const groupRequirements = Object.entries(featureAnswers).flatMap(([id, values]) => values
     .map((value) => visibleRequirements.find((question) => question.id === id)?.options.find((option) => option.value === value)?.label ?? value));
+  const direct = readMatrixCount(workflowAnswers["matrix-hdmi-count"]);
+  const total = readMatrixCount(workflowAnswers["matrix-display-count"]);
+  const candidate = stage === "results" && !loadingGroupDetails
+    ? lead?.sku ?? (system && [system.sku, ...system.companions.map(item => item.sku)].join(" + ")) : undefined;
+  const finderReview = need && stage !== "function" ? [
+    needLabel, ...workflowSummary,
+    ...(direct && total && total > direct && workflowAnswers["matrix-transport"] === "matrix-transport-mixed" ? [`${total - direct} HDBaseT + ${direct} HDMI`] : []),
+    ...splitterRequirements, ...groupRequirements, ...connectionLabels, candidate,
+  ].filter(Boolean).join(" · ") : undefined;
   const hasRefinements = need !== "present" && (splitterWorkflow || availableConnections.length > 0 || visibleRequirements.length > 0);
   const strictWorkflowRequirements = [...workflowQuestions.flatMap((question) => {
     const answer = workflowAnswers[question.id];
@@ -287,11 +279,11 @@ export function ProductFinderPage() {
   }
 
   return (
-    <main className="wm-ui-page wingman-page-host wm-catalog-page" data-wingman-page="product-finder">
+    <div className="wm-ui-page wingman-page-host wm-catalog-page" data-wingman-page="product-finder">
       <ProductWorkspaceHeader
         title="Find a product for a job"
         description="Choose what the product must do, then answer a few questions about the job. Wingman shows WyreStorm products that fit."
-        actions={<Link className="wm-ui-button wm-ui-button-secondary" to={`${routeCatalogByKey.discovery.path}?expert=1`}>Open Expert view <ArrowRight size={16} /></Link>}
+        actions={<Link className="wm-ui-button wm-ui-button-secondary" to={`${routeCatalogByKey.discovery.path}?expert=1`} state={{ finderReview }}>Open Expert view <ArrowRight size={16} /></Link>}
       />
       <ProductWorkspaceNav />
 
@@ -377,6 +369,7 @@ export function ProductFinderPage() {
           </div>
           {loadState === "ready" && !loadingGroupDetails && hasRefinements ? <ProductFinderRefinements splitterWorkflow={splitterWorkflow} splitterAnswers={splitterAnswers} setSplitterAnswers={setSplitterAnswers} availableConnections={availableConnections} connections={connections} setConnections={setConnections} connectionIcons={connectionIcons} visibleRequirements={visibleRequirements} featureAnswers={featureAnswers} setFeatureAnswers={setFeatureAnswers} hasSplitterRequirements={hasSplitterRequirements} groupRequirements={groupRequirements} matchingCandidates={matchingCandidates.length} /> : null}
           <ProductFinderMatchList
+            finderReview={finderReview}
             loading={loadState === "loading" || loadingGroupDetails}
             error={loadState === "error"}
             lead={lead}
@@ -394,6 +387,6 @@ export function ProductFinderPage() {
           />
         </>}
       </section>
-    </main>
+    </div>
   );
 }

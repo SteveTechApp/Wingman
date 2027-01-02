@@ -1,5 +1,5 @@
 import { networkBandwidth } from "./networkBandwidth";
-import { buildingRouteConflicts, topologyServicePathFinder } from "./projectTopologyReview";
+import { buildingRouteConflicts, projectTopologyTechnicalChecks, topologyServicePathFinder } from "./projectTopologyReview";
 /**
  * ProposalExportValidation — Gates proposal export on connection reach, power,
  * USB and port checks plus chain completeness.
@@ -663,8 +663,26 @@ function buildingReview(value: unknown, rows: SalesBomRow[]): ExportValidationBl
     id: `building-route-${index}`, severity: "blocker", domain: "signal-path", message,
     fix: "Check physical units, socket assignments and isolation rules in each operating mode.",
   }));
+  const pending = new Set(topology.devices.some(d => d.substitution)
+    ? projectTopologyTechnicalChecks(topology).filter(c => c.status !== "verified").map(c => c.id) : []);
   const inventory = new Map<string, number>();
   for (const device of topology.devices) {
+    if (device.substitution) {
+      const change = device.substitution;
+      const routes = topology.connections.filter(r => r.fromDeviceId === device.id || r.toDeviceId === device.id);
+      const quantity = rows.filter(row => (row.model || row.sku).toUpperCase() === change.model.toUpperCase() && row.status !== "excluded" &&
+        (!row.manufacturer || row.manufacturer === change.manufacturer))
+        .reduce((sum, row) => sum + row.qty, 0);
+      if (pending.has("substitution-" + device.id) || device.status !== "confirmed" || quantity < device.quantity ||
+          change.model !== device.sku || change.manufacturer !== device.manufacturer ||
+          routes.some(route => route.status !== "confirmed")) {
+        issues.push({
+          id: "equipment-change-" + device.id, severity: "blocker", domain: "signal-path",
+          message: `Verify the replacement ${change.manufacturer} ${change.model} and its connections before issue.`,
+          fix: "Check the equipment schedule, ports, signal format, distance, control and power in room equipment.",
+        });
+      }
+    }
     if (!device.sku || device.thirdParty || device.ownership !== "wyrestorm" || device.status !== "confirmed") continue;
     const sku = device.sku.trim().toUpperCase();
     inventory.set(sku, (inventory.get(sku) ?? 0) + device.quantity);

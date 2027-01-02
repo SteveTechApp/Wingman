@@ -307,6 +307,11 @@ states is one they trust by mistake.
   owns quantities, service paths and equipment ownership. A cached catalogue
   summary cannot replace a profile built from loaded technical details.
   [Narrative](docs/RECOMMENDATIONS.md)
+- Product Finder returns to the same search from Expert. A saved search is
+  provisional. Room answers and technical evidence govern equipment selection.
+  A manual replacement preserves device identity and route intent, records the
+  original model and consent, and reopens affected checks. Acknowledging risk
+  cannot verify a connection. [Narrative](docs/RECOMMENDATIONS.md)
 - Discovery carries a camera destination forward when the capture workflow
   already resolves it. Ask about separate camera routing when the answer can
   change a service path or equipment. [Narrative](docs/DISCOVERY.md)

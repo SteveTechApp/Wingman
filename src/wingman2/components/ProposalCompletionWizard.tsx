@@ -1,3 +1,4 @@
+import { effectiveRoomProducts, manualScopeRows } from "../lib/roomEquipmentSchedule";
 import { networkBom, networkProposal } from "../lib/networkProposal";
 import { ProposalCompletionWizardView } from "./ProposalCompletionWizardView";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -194,12 +195,11 @@ function ProposalCompletionWizardContent({
   const selectedProducts = useMemo(
     () =>
       rankProductsByFamilyScores(
-        project.productSelections?.length
-          ? project.productSelections
-          : project.proposal?.products ?? [],
+        effectiveRoomProducts(project.productSelections?.length
+          ? project.productSelections : project.proposal?.products ?? [], project.discoveryBrief?.topology),
         familyScores,
       ),
-    [familyScores, project.productSelections, project.proposal?.products],
+    [familyScores, project.productSelections, project.proposal?.products, project.discoveryBrief?.topology],
   );
 
   // The feedback loop: every project's saved feedback feeds the readiness
@@ -381,7 +381,8 @@ function ProposalCompletionWizardContent({
     );
   }, [defaults, project.id]);
 
-  const baseBomRows = salesReadiness.bomRows.length
+  const replacements = useMemo(() => manualScopeRows(project.discoveryBrief?.topology), [project.discoveryBrief?.topology]);
+  const baseBomRows = salesReadiness.bomRows.length || replacements.length
     ? salesReadiness.bomRows
     : savedProposalBomRows(project.proposal?.bomRows);
   const bomRows = useMemo<SalesBomRow[]>(() => {
@@ -392,10 +393,11 @@ function ProposalCompletionWizardContent({
           row.qty ??
           1,
       }));
+      authored.push(...replacements.map((row, index) => ({ ...row, item: authored.length + index + 1 })));
       return networkBom(authored, networkProposal({
         discoveryBrief: project.discoveryBrief, productSelections: selectedProducts, productOmissions: project.productOmissions,
       }, authored).additions);
-    }, [baseBomRows, draft.bomQuantities, project.discoveryBrief, project.productOmissions, selectedProducts]);
+    }, [baseBomRows, replacements, draft.bomQuantities, project.discoveryBrief, project.productOmissions, selectedProducts]);
 
   // Keep surveyed installation scope with the proposal schedule.
   const installation = useMemo(

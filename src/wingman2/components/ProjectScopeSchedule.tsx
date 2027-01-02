@@ -108,6 +108,7 @@ export function ProjectScopeSchedule({ template, rows, library, footer, sectionI
             <input type="checkbox" checked={enabled} onChange={() => onToggle(row.id)} aria-label={`Include ${row.description}`} />
             <div className="wm-design-schedule__identity">
               <strong>{row.description}</strong>
+              {row.substitution && <small>Manual alternative · Check compatibility</small>}
               <small>{[model, supplier, !enabled ? "Excluded" : row.type === "Validate" ? "To confirm" : row.type].filter(Boolean).join(" · ")}</small>
             </div>
             <label className="wm-design-schedule__quantity">
@@ -124,7 +125,7 @@ export function ProjectScopeSchedule({ template, rows, library, footer, sectionI
         <div className="wm-design-schedule__status" aria-live="polite">
           {selected} of {activeRows.length} {view === "all" ? "items" : "shown items"} included
         </div>
-        {library && <details className="wm-design-schedule__library"><summary>Add equipment from your saved library</summary>{library}</details>}
+        {library && <details className="wm-design-schedule__library"><summary>Add or replace equipment from your saved library</summary>{library}</details>}
       </section>
       {footer}
     </div>

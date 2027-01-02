@@ -25,7 +25,7 @@ export const PLAIN_QUESTION_TITLES: Record<string, string> = {
   "uc-platform": "What will start the video call?",
   "mtr-av-integration": "Does the Teams system use the room screens?",
   "uc-camera": "What kinds of camera views do you need?",
-  "uc-camera-count": "How many camera views do you need?",
+  "uc-camera-count": "How many physical cameras will connect?",
   "uc-multi-camera-path": "How should the room connect its cameras?",
   "uc-camera-routing": "Where should the camera pictures appear?",
   "uc-microphones": "Where will people speak from?",

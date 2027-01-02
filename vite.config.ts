@@ -367,7 +367,7 @@ export default defineConfig({
               // lazy project/template workflow. Keep their document runtime and
               // market-story compiler out of the shared project workspace chunk.
               name: "wm-proposal-generation",
-              test: /src[\\/]wingman2[\\/]lib[\\/](?:proposalCompiler|proposalDocxExport|discoveryBriefDocxExport)\.tsx?$/,
+              test: /src[\\/]wingman2[\\/]lib[\\/](?:proposalCompiler|proposalWizardExports|proposalDocxExport|discoveryBriefDocxExport)\.tsx?$/,
               priority: 20,
             },
             {
@@ -397,7 +397,7 @@ export default defineConfig({
               // chunk instead of spilling topology/ingest helpers into the
               // tracked Compare, room-catalogue and project-workflow chunks.
               name: "wm-store",
-              test: /src[\\/]wingman2[\\/](?:features[\\/]projects[\\/](?:index\.ts|useProjects\.ts|(?:commands|model|persistence)[\\/].*\.tsx?)|lib[\\/](?:projectTopology(?:DisplayPlan|SourcePlan|Planning)?|projectRoomGeometry|templateMarkets|roomBriefDisplayCounts|visualDesign|resultRevisionLock|productDataRevision|sha256|strandedBriefQuoteSafety|wallLinkDetail|avCableLimits|rackMounting|discovery(?:DisplayRoles|DisplayCount|LaptopConnections|SourceInputs|DeskBox|SourceCount|CameraBridges|CameraRouting|NetworkScope))\.tsx?|lib[\\/]documentIngest[\\/](?:multiSkuCompetitorIngest|skuTriage)\.tsx?)$/,
+              test: /src[\\/]wingman2[\\/](?:features[\\/]projects[\\/](?:index\.ts|useProjects\.ts|(?:commands|model|persistence)[\\/].*\.tsx?)|lib[\\/](?:projectTopology(?:Types|DisplayPlan|SourcePlan|Planning)?|projectRoomGeometry|templateMarkets|roomBriefDisplayCounts|visualDesign|resultRevisionLock|productDataRevision|sha256|strandedBriefQuoteSafety|wallLinkDetail|avCableLimits|rackMounting|discovery(?:DisplayRoles|DisplayCount|LaptopConnections|SourceInputs|DeskBox|SourceCount|CameraBridges|CameraRouting|NetworkScope))\.tsx?|lib[\\/]documentIngest[\\/](?:multiSkuCompetitorIngest|skuTriage)\.tsx?)$/,
               priority: 96,
             },
             {
@@ -428,7 +428,7 @@ export default defineConfig({
               // Keeping them out of wm-project-shared stops small approval and
               // survey routes from pulling the room catalogue.
               name: "wm-template-shared",
-              test: /src[\\/]wingman2[\\/]lib[\\/](?:templateReviewDesignNotes|templateImages|solutionTemplates)\.tsx?$/,
+              test: /src[\\/]wingman2[\\/]lib[\\/](?:templateEquipmentSubstitution|templateReviewDesignNotes|templateImages|solutionTemplates)\.tsx?$/,
               priority: 56,
             },
             {

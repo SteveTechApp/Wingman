@@ -1,4 +1,4 @@
-import { endpointLoadForSku, SWITCH_MODELS, isAvoipNetworkSwitchSku } from "./avoipSwitchSizing";
+import { endpointLoadForSku, networkPowerLoad, SWITCH_MODELS, isAvoipNetworkSwitchSku } from "./avoipSwitchSizing";
 import { effectiveStreamMbps, isAvVideo, isNetworkRoute, multicastKey } from "./networkBandwidth";
 import { projectDeviceLocationId, type ProjectTopology, type ProjectLocation } from "./projectTopology";
 
@@ -28,7 +28,7 @@ function counts(units: Endpoint[]) {
   return {
     ports: units.reduce((sum, unit) => sum + unit.accessPorts, 0),
     poePorts: units.filter(unit => unit.needsPoe).length,
-    watts: Number(units.reduce((sum, unit) => sum + (unit.needsPoe ? unit.poeWatts : 0), 0).toFixed(3)),
+    watts: Number(units.reduce((sum, unit) => sum + unit.reservedWatts, 0).toFixed(3)),
     fibrePorts: units.filter(unit => unit.fibre).length,
   };
 }
@@ -55,11 +55,12 @@ export function generateNetworkArchitecture(topology: ProjectTopology, products:
   const add = (map: Map<string, number>, sku: string, qty: number) => map.set(sku, (map.get(sku) ?? 0) + qty);
   for (const product of products) add(selected, code(product.sku), Number.isSafeInteger(product.quantity) && product.quantity! > 0 ? product.quantity! : 1);
   const assigned = new Set<string>();
-  function assign(sku: string, key: string, label: string, location?: ProjectLocation) {
-    const load = sku === controller
-      ? { family: "1GbE" as const, accessPorts: 1, needsPoe: false, fibre: false, poeWatts: 0 }
-      : endpointLoadForSku(sku);
+  function assign(sku: string, key: string, label: string, location?: ProjectLocation, power?: ProjectTopology["devices"][number]["networkPower"]) {
+    const load = networkPowerLoad(sku, power);
     if (!load) return;
+    if (load.powerIssue) check(load.powerIssue);
+    if (load.needsPoe) check("Verify the installed PSU budget, power allocation per port and cable losses. Unknown supplies reserve the full PoE class at the switch.");
+    if (sku === controller && !power) check("Confirm controller AC or PoE. Allow 15.4 W until AC is recorded.");
     if (assigned.has(key)) { check(`Duplicate physical unit ${label}. Confirm inventory.`); return; }
     assigned.add(key);
     const rack = rackFor(location);
@@ -77,7 +78,7 @@ export function generateNetworkArchitecture(topology: ProjectTopology, products:
         add(byRack, rackFor(location).id, 1);
         installed.set(sku, byRack);
       }
-      assign(sku, physical(device.id, i), `${device.name} #${i}${location ? " · " + location.name : ""}`, location);
+      assign(sku, physical(device.id, i), `${device.name} #${i}${location ? " · " + location.name : ""}`, location, device.networkPower);
     }
   }
   for (const [sku, qty] of selected) {
@@ -109,7 +110,7 @@ export function generateNetworkArchitecture(topology: ProjectTopology, products:
         if (mode && route.operatingModeIds?.length && !route.operatingModeIds.includes(mode)) continue;
         if (keys.has(from) === keys.has(to)) continue;
         const flows = directions[keys.has(from) ? 0 : 1];
-        const key = route.bandwidth?.delivery === "unicast" || !isAvVideo(route) ? String(index) : multicastKey(route);
+        const key = route.bandwidth?.delivery === "unicast" || (!isAvVideo(route) && !route.bandwidth?.multicastGroup) ? String(index) : multicastKey(route);
         const value = rate ?? 10000;
         if (!rate && (!mapped.has(keys.has(from) ? from : to))) continue;
         flows.set(key, Math.max(flows.get(key) ?? 0, value));
@@ -143,7 +144,7 @@ export function generateNetworkArchitecture(topology: ProjectTopology, products:
       && (family === "1GbE" ? ports <= model.dataPorts && links * 2 <= model.sfpPlusPorts
         : ports + links * 2 <= model.dataPorts));
   }
-  for (const unit of endpoints.sort((x, y) => Number(x.controller) - Number(y.controller) || y.poeWatts - x.poeWatts)) {
+  for (const unit of endpoints.sort((x, y) => Number(x.controller) - Number(y.controller) || y.reservedWatts - x.reservedWatts)) {
     let allocated = false;
     for (const bank of banks) {
       if (bank.units[0].rack.id !== unit.rack.id || (!unit.controller && (bank.model.family !== unit.family || bank.units[0].fibre !== unit.fibre))) continue;

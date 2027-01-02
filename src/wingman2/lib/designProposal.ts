@@ -172,7 +172,7 @@ export function compileDesignProposal(project: StoredProject, compiledAt = new D
         const area = location?.roomId || location?.name || "Location to confirm";
         const name = [location?.buildingId, area].filter(Boolean).join(" / ");
         const items = areas.get(name) ?? new Map<string, number>();
-        const label = (device.sku || device.name) + (device.thirdParty || device.ownership === "third-party" ? " (by others)" : "");
+        const label = (device.sku || device.name) + (device.ownership === "third-party" || (!device.ownership && device.thirdParty && !device.substitution) ? " (by others)" : "");
         items.set(label, (items.get(label) ?? 0) + 1);
         areas.set(name, items);
       }

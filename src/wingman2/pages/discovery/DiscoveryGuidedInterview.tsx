@@ -51,8 +51,7 @@ import {
   stopGuidedSpeech,
   type GuidedAnswerMatch,
 } from "./discoveryGuidedInterviewLogic";
-import { DISPLAY_ROLES_QUESTION } from "../../lib/discoveryDisplayRoles";
-import { DiscoveryDisplayRoleQuantities } from "./DiscoveryDisplayRoleQuantities";
+import { DiscoveryRoleQuantities } from "./DiscoveryCameraQuantities";
 import { reconcileOperationalAnswer } from "./operationalDiscovery";
 import { plainDiscoveryOption, plainDiscoveryQuestion, plainSectionTitle } from "./discoveryPlainLanguage";
 import {
@@ -1088,15 +1087,15 @@ export function DiscoveryGuidedInterview({
                   Go back to simple choices
                 </button>
               )}
-              {currentQuestion.id === DISPLAY_ROLES_QUESTION && <DiscoveryDisplayRoleQuantities answers={answers}
+              <DiscoveryRoleQuantities questionId={currentQuestion.id} answers={answers}
                 onChange={update => {
-          const afterApply = () => onConfirmedChange?.(previous => ({ ...previous, [DISPLAY_ROLES_QUESTION]: false }));
-          if (onReviewAnswer) onReviewAnswer(DISPLAY_ROLES_QUESTION, update, afterApply);
+          const afterApply = () => onConfirmedChange?.(previous => ({ ...previous, [currentQuestion.id]: false }));
+          if (onReviewAnswer) onReviewAnswer(currentQuestion.id, update, afterApply);
           else {
             onAnswersChange(update);
             afterApply();
           }
-        }} />}
+        }} />
               {["sources", "displays", "uc-camera-count", "uc-microphone-count"].includes(currentQuestion.id) && (
                 <label>
                   {currentQuestion.id === "uc-microphone-count" ? "Exact number of microphone feeds" : "Exact count if known"}

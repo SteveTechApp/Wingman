@@ -1,4 +1,5 @@
 import { isProjectScopeSection } from "./projectScope";
+import { readSubstitution } from "./equipmentSubstitution";
 import { isDependencyPromptSku } from "./dependencyScope";
 import { useEffect, useState } from "react";
 import { readRoomConcept } from "./roomTemplateDeployment";
@@ -164,6 +165,7 @@ function normalizeBomRow(row: unknown, index: number): TemplateBomRow | null {
     evidence: safeString(record.evidence, "Added from a user-created room template."),
     notes: safeString(record.notes, "Validate quantity, connectivity and installation scope before customer issue."),
     manufacturer: safeString(record.manufacturer, ""),
+    substitution: readSubstitution(record.substitution),
     model: safeString(record.model, ""),
     owner: safeString(record.owner, "integrator"),
     productRelationship: record.productRelationship === "competitor" || record.productRelationship === "complementary" ? record.productRelationship : undefined,

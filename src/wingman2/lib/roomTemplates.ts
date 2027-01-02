@@ -9,6 +9,7 @@ import type { ProjectScopeSectionId } from "./projectScope";
 export type TemplateBomType = "Required" | "Optional" | "Validate";
 
 export type TemplateBomRow = {
+  substitution?: import("./equipmentSubstitution").EquipmentSubstitution;
   id: string;
   sku: string;
   description: string;

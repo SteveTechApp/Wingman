@@ -89,6 +89,7 @@ export type ProjectDevicePort = {
 };
 
 export type ProjectDevice = {
+  substitution?: import("./equipmentSubstitution").EquipmentSubstitution;
   id: string;
   name: string;
   category: string;
@@ -100,6 +101,8 @@ export type ProjectDevice = {
   sku?: string;
   ownership?: ProjectDeviceOwnership;
   productRelationship?: "competitor" | "complementary";
+  /** Per-unit switch-side reservation for all identical units on this row. */
+  networkPower?: { sku: string; source: "local" | "poe"; allocatedWatts?: number };
   quantity: number;
   thirdParty: boolean;
   status: ProjectDeviceStatus;
@@ -139,6 +142,7 @@ export type ProjectConnection = {
     capacityMbps?: number;
     streamMbps?: number;
     delivery?: "multicast" | "unicast";
+    audioProtocol?: "dante" | "aes67";
     codec?: "h264" | "h265" | "other" | "sdvoe" | "jpeg2000" | "nhd" | "ndi" | "custom";
     streamTiming?: AvVideoTiming | "4k30-420";
     multicastGroup?: string;
@@ -208,3 +212,23 @@ export type DiscoveryTopologySeed = {
   application?: string;
   existing?: unknown;
 };
+
+export const PROJECT_TOPOLOGY_SCHEMA_VERSION = 1;
+
+export function createBlankProjectTopology(): ProjectTopology {
+  const timestamp = new Date().toISOString();
+  return {
+    schemaVersion: PROJECT_TOPOLOGY_SCHEMA_VERSION,
+    mode: "simple",
+    locations: [],
+    devices: [],
+    connections: [],
+    signalRequirements: [],
+    operatingModes: [],
+    signalExclusions: [],
+    technicalCheckRecords: [],
+    generatedFromDiscovery: false,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  };
+}

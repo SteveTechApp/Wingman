@@ -31,7 +31,7 @@ function marketValue(vertical: string) {
 
 function productSpecifications(rows: Array<TemplateBomRow | SalesBomRow>): StoredProposalProductSpecification[] {
   return rows.filter((row) => !row.sku.startsWith("BY-OTHERS") && row.qty > 0).map((row) => {
-    const story = getProductStory(row.sku);
+    const story = row.manufacturer && row.manufacturer !== "WyreStorm" ? undefined : getProductStory(row.sku);
     return {
       sku: row.sku,
       name: story?.plainEnglishName || row.description,

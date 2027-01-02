@@ -114,6 +114,7 @@ const verificationTopics: Record<string, string> = {
   "installation-length": "Cable measurements",
   network: "AV network checks",
   "processor-capacity": "Equipment capacity",
+  substitution: "Manual equipment alternatives",
 };
 
 export function groupVerificationTopics(items: readonly string[]) {
